@@ -20,7 +20,7 @@ come from a separate hosted server.
 
 - **Commands:** `init`, `validate`, `lint` (offline style heuristics), `serve` (live
   preview + hot reload, default port 9090), `theme`
-  (list/set/path), `variant` (create/list/rm), a job tracker (`job`, `jobs`, `note`,
+  (list/set/path), `variant` (create/list/rm), a job tracker (`jobs` (list/add/show), `note`,
   `interview`, `board`, `stats`), `match` (local keyword-match report vs a job
   description), and Pro commands `login`/`logout`/`whoami`, `tailor`, `letter`.
 - **PDFs** are saved locally from `serve` using the browser print dialog, unlimited

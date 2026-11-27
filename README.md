@@ -65,3 +65,37 @@ background graphics to preserve the page’s colors.
 
 PDF creation happens locally in your browser, with no account, watermark, or export
 limit. Built-in PDF export is deferred; txtcv does not launch or manage a browser.
+
+## Job applications
+
+From your working directory, create an application and list the contents of `./jobs/`.
+
+```sh
+txtcv jobs add --company Acme --role "Software Engineer" --status applied
+txtcv jobs
+txtcv jobs show acme-software-engineer
+```
+
+`txtcv jobs list` is equivalent to `txtcv jobs`. Use an ID from the list with `jobs
+show` to print the full Markdown file, including its frontmatter and notes.
+
+The first command creates `jobs/acme-software-engineer.md`. You can also create a
+Markdown file yourself. Its filename stem is its ID. Only `company` and `role` are
+required. The list reads the files on each run, so editing a status takes effect
+immediately. An omitted status defaults to `saved`. The allowed values are `saved`,
+`applied`, `interviewing`, `offer`, `accepted`, `rejected`, and `withdrawn`.
+
+```markdown
+---
+company: Acme
+role: Software Engineer
+status: applied
+company_url: https://example.com
+posting_url: https://example.com/careers/software-engineer
+salary: EUR 80,000 – 95,000 per year
+---
+
+## Interview on 01.01.2026
+
+- Ask about the team's release process.
+```
