@@ -1,5 +1,6 @@
+/.envrc
+/cv.json
+/cv.yaml
 /plans/
 /txtcv
 dist/
-/cv.json
-/cv.yaml
