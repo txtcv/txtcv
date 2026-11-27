@@ -44,8 +44,9 @@ prints a success message, or reports an error and exits with status 1 for an inv
 malformed, or unreadable CV. Partial dates such as `2024`, `2024-06`, and `2024-06-15`
 are supported.
 
-Open http://localhost:9090, then use your browser’s Print command and choose **Save as
-PDF**.
+Open http://localhost:9090 and edit your CV. Saving changes automatically reloads the
+preview and prints a message in the terminal. To save a PDF, use your browser’s Print
+command and choose **Save as PDF**.
 
 Choose a theme in your CV (`default`, `minimal`, `code`, or `creative`):
 
@@ -56,7 +57,7 @@ meta:
 ```
 
 `txtcv serve --theme creative` overrides the CV's theme. Without either setting, the
-theme is `default`. Refreshing the preview picks up changes to the CV's theme.
+theme is `default`.
 
 The preview includes print CSS with A4 paper, margins, and page-break rules. Check the
 print preview, use 100% scale, and disable browser-added headers and footers. Enable

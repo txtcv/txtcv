@@ -9,9 +9,6 @@ import (
 	"os"
 	"time"
 
-	"github.com/txtcv/txtcv/cv"
-	"github.com/txtcv/txtcv/render"
-
 	"github.com/urfave/cli/v3"
 )
 
@@ -50,30 +47,6 @@ func serveAction(ctx context.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
-			http.NotFound(w, r)
-			return
-		}
-		doc, err := cv.Load(path)
-		if err != nil {
-			http.Error(w, fmt.Sprintf("load %s: %v", path, err), http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-store")
-		// Load and render on every request so refreshing picks up file edits.
-		// The default Page (A4) keeps the browser's own print-to-PDF on the
-		// right paper without any serve flag.
-		html, err := render.HTML(render.Params{CV: doc, Theme: theme})
-		if err != nil {
-			http.Error(w, fmt.Sprintf("render %s: %v", path, err), http.StatusInternalServerError)
-			return
-		}
-		w.Write(html)
-	})
-
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 	if err != nil {
 		return fmt.Errorf("listen on port %d: %w", port, err)
@@ -89,7 +62,13 @@ func serveAction(ctx context.Context, cmd *cli.Command) error {
 	if logOut == nil {
 		logOut = os.Stderr
 	}
-	return http.Serve(ln, logRequests(mux, log.New(logOut, "", log.LstdFlags)))
+	logger := log.New(logOut, "", log.LstdFlags)
+	preview := &livePreview{path: path, logger: logger}
+	preview.refresh()
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go preview.watch(ctx)
+	return http.Serve(ln, logRequests(preview.handler(theme), logger))
 }
 
 func logRequests(next http.Handler, logger *log.Logger) http.Handler {
@@ -108,6 +87,10 @@ func logRequests(next http.Handler, logger *log.Logger) http.Handler {
 type previewResponseWriter struct {
 	http.ResponseWriter
 	status int
+}
+
+func (w *previewResponseWriter) Unwrap() http.ResponseWriter {
+	return w.ResponseWriter
 }
 
 func (w *previewResponseWriter) WriteHeader(status int) {

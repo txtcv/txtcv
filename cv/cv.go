@@ -23,6 +23,12 @@ func Load(path string) (map[string]any, error) {
 		return nil, fmt.Errorf("read %s: %w", path, err)
 	}
 
+	return Parse(path, content)
+}
+
+// Parse decodes and validates CV content using the format indicated by path.
+func Parse(path string, content []byte) (map[string]any, error) {
+	var err error
 	var decoded []byte
 	switch filepath.Ext(path) {
 	case ".yaml", ".yml":
