@@ -1,6 +1,7 @@
-/.envrc
-/cv.json
-/cv.yaml
-/plans/
+.envrc
 /txtcv
-dist/
+cv.json
+cv.yaml
+dist
+jobs
+plans/
