@@ -37,6 +37,11 @@ type application struct {
 	Salary     string `yaml:"salary,omitempty"`
 }
 
+type jobEntry struct {
+	application
+	ID string
+}
+
 func (app application) validate() error {
 	if strings.TrimSpace(app.Company) == "" || strings.TrimSpace(app.Role) == "" {
 		return errors.New("company and role are required")
@@ -53,21 +58,22 @@ func (app application) validate() error {
 	return nil
 }
 
-func readApplication(path string) (application, error) {
+func readApplication(path string) (application, []byte, error) {
 	app := application{Status: "saved"}
 
 	file, err := os.Open(path)
 	if err != nil {
-		return app, err
+		return app, nil, err
 	}
 	defer file.Close()
 
 	format := frontmatter.NewFormat("---", "---", yaml.Unmarshal)
-	if _, err := frontmatter.MustParse(file, &app, format); err != nil {
-		return app, fmt.Errorf("parse YAML frontmatter: %w", err)
+	notes, err := frontmatter.MustParse(file, &app, format)
+	if err != nil {
+		return app, nil, fmt.Errorf("parse YAML frontmatter: %w", err)
 	}
 
-	return app, app.validate()
+	return app, notes, app.validate()
 }
 
 func jobsCommand() *cli.Command {
@@ -159,27 +165,10 @@ func showJob(_ context.Context, cmd *cli.Command) error {
 		return errors.New("usage: txtcv jobs show <id>")
 	}
 
-	id := cmd.Args().First()
-	name := id + ".md"
-	if id == "" || !filepath.IsLocal(name) || filepath.Base(name) != name {
-		return fmt.Errorf("invalid application ID %q", id)
-	}
-
-	path := filepath.Join("jobs", name)
-
-	info, err := os.Lstat(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("application %q not found in ./jobs", id)
-	}
-
+	path, err := applicationPath("jobs", cmd.Args().First())
 	if err != nil {
 		return err
 	}
-
-	if !info.Mode().IsRegular() {
-		return fmt.Errorf("%s is not a regular application file", path)
-	}
-
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return err
@@ -189,36 +178,63 @@ func showJob(_ context.Context, cmd *cli.Command) error {
 	return err
 }
 
-func listJobs(_ context.Context, cmd *cli.Command) error {
-	entries, err := os.ReadDir("jobs")
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
+func applicationPath(dir, id string) (string, error) {
+	name := id + ".md"
+	if id == "" || id == "." || id == ".." || !filepath.IsLocal(name) || filepath.Base(name) != name {
+		return "", fmt.Errorf("invalid application ID %q", id)
 	}
 
-	table := tabwriter.NewWriter(cmd.Root().Writer, 0, 4, 2, ' ', 0)
+	path := filepath.Join(dir, name)
+
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return "", fmt.Errorf("application %q not found in ./jobs", id)
+	}
+
+	if err != nil {
+		return "", err
+	}
+
+	if !info.Mode().IsRegular() {
+		return "", fmt.Errorf("%s is not a regular application file", path)
+	}
+
+	return path, nil
+}
+
+func discoverJobs(dir string) ([]jobEntry, []error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, []error{err}
+	}
+	var jobs []jobEntry
 	var problems []error
-
-	count := 0
-
 	for _, entry := range entries {
 		name := entry.Name()
 		if !entry.Type().IsRegular() || filepath.Ext(name) != ".md" {
 			continue
 		}
-		path := filepath.Join("jobs", name)
-		app, err := readApplication(path)
+		path := filepath.Join(dir, name)
+		app, _, err := readApplication(path)
 		if err != nil {
 			problems = append(problems, fmt.Errorf("%s: %w", path, err))
 			continue
 		}
-		if count == 0 {
-			fmt.Fprintln(table, "ID\tCOMPANY\tROLE\tSTATUS")
-		}
-		fmt.Fprintf(table, "%s\t%s\t%s\t%s\n", strings.TrimSuffix(name, ".md"), app.Company, app.Role, app.Status)
-		count++
+		jobs = append(jobs, jobEntry{application: app, ID: strings.TrimSuffix(name, ".md")})
 	}
+	return jobs, problems
+}
 
-	if count == 0 && len(problems) == 0 {
+func listJobs(_ context.Context, cmd *cli.Command) error {
+	jobs, problems := discoverJobs("jobs")
+	table := tabwriter.NewWriter(cmd.Root().Writer, 0, 4, 2, ' ', 0)
+	if len(jobs) > 0 {
+		fmt.Fprintln(table, "ID\tCOMPANY\tROLE\tSTATUS")
+	}
+	for _, job := range jobs {
+		fmt.Fprintf(table, "%s\t%s\t%s\t%s\n", job.ID, job.Company, job.Role, job.Status)
+	}
+	if len(jobs) == 0 && len(problems) == 0 {
 		fmt.Fprintln(table, "No applications in ./jobs.")
 	}
 

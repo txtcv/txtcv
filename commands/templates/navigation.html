@@ -1,0 +1,4 @@
+{{define "navigation"}}<nav class="preview-nav" aria-label="Preview" hidden>
+  <a href="/" {{if eq . "CV"}}aria-current="page"{{end}}>CV</a>
+  <a href="/jobs" {{if eq . "Jobs"}}aria-current="page"{{end}}>Jobs</a>
+</nav>{{end}}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Job}}{{.Job.Role}} · {{.Job.Company}}{{else}}Jobs{{end}} · txtcv</title>
+<link rel="stylesheet" href="/_txtcv/navigation.css" media="screen">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f7f4; color: #202e28; font: 1rem/1.55 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 2.5rem auto; padding: 0 1rem; overflow-wrap: anywhere; }
+h1 { margin: .5rem 0; line-height: 1.18; font: 600 clamp(2rem, 5vw, 3rem)/1.15 Georgia, serif; }
+a { color: #17573e; text-underline-offset: .18em; }
+.jobs-list { list-style: none; padding: 0; margin-top: 2rem; }
+.jobs-list li { border-top: 1px solid #c9d0ca; padding: .9rem 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 8rem; gap: 1rem; align-items: baseline; }
+.role { font-weight: 650; }
+.status { justify-self: start; display: inline-block; font-size: .85rem; background: #e2ece4; border-radius: .25rem; padding: .12em .6em; }
+.details { display: flex; gap: .7rem; align-items: baseline; flex-wrap: wrap; }
+.notes { border-top: 1px solid #c9d0ca; margin-top: 1.75rem; padding-top: .5rem; max-width: 70ch; }
+.notes pre, .source { white-space: pre-wrap; }
+.notes img { max-width: 100%; }
+.source { color: #53635b; font-size: .85rem; }
+@media (max-width: 36rem) {
+  .jobs-list li { grid-template-columns: 1fr auto; gap: .15rem .6rem; }
+  .jobs-list .company { grid-column: 1; }
+  .jobs-list .status { grid-column: 2; grid-row: 1 / 3; }
+}
+</style>
+</head>
+<body>
+{{template "navigation" "Jobs"}}
+<main>
+{{with .Job}}
+<a href="/jobs">← Back to jobs</a>
+<h1>{{.Role}}</h1>
+<div class="details">{{if .CompanyURL}}<a href="{{.CompanyURL}}">{{.Company}}</a>{{else}}<span>{{.Company}}</span>{{end}}<span class="status">{{.Status}}</span></div>
+{{with .Salary}}<p>Salary · {{.}}</p>{{end}}
+{{with .PostingURL}}<p><a href="{{.}}">View job posting</a></p>{{end}}
+<p class="source"><code>jobs/{{.ID}}.md</code></p>
+{{with $.Notes}}<article class="notes" aria-label="Application notes">{{.}}</article>{{end}}
+{{else}}
+<h1>Jobs</h1>
+{{if .Jobs}}<ul class="jobs-list" aria-label="Applications">
+{{range .Jobs}}<li><a class="role" href="{{jobURL .ID}}">{{.Role}}</a><span class="company">{{.Company}}</span><span class="status">{{.Status}}</span></li>{{end}}
+</ul>{{else if not .Problems}}<p>No applications yet.</p><code>txtcv jobs add --company Acme --role "Software Engineer"</code>{{end}}
+{{end}}
+{{with .Problems}}<h2>Couldn’t read applications</h2><ul>{{range .}}<li>{{.}}</li>{{end}}</ul>{{end}}
+</main>
+</body>
+</html>

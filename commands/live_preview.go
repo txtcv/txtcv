@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"sync"
 	"time"
@@ -67,6 +68,7 @@ func (p *livePreview) watch(ctx context.Context) {
 
 func (p *livePreview) handler(theme string) http.Handler {
 	mux := http.NewServeMux()
+	registerJobsPreview(mux, filepath.Join(filepath.Dir(p.path), "jobs"))
 	mux.HandleFunc("GET /_txtcv/reload", p.reload)
 	mux.HandleFunc("/{$}", func(w http.ResponseWriter, r *http.Request) {
 		file := p.refresh()
@@ -75,12 +77,20 @@ func (p *livePreview) handler(theme string) http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
-			markup = []byte("<!doctype html><title>CV preview error</title><body><pre>" + html.EscapeString(err.Error()) + "</pre></body>")
+			markup = []byte("<!doctype html><head><title>CV preview error</title></head><body><pre>" + html.EscapeString(err.Error()) + "</pre></body>")
 		}
 		script := fmt.Sprintf(`<script>
 const changes = new EventSource("/_txtcv/reload?version=%d");
 changes.onmessage = () => { changes.close(); location.reload(); };
 </script>`, file.version)
+		// The navigation is hidden by default. Only the screen stylesheet reveals it.
+		markup = bytes.Replace(markup, []byte("</head>"), []byte(`<link rel="stylesheet" href="/_txtcv/navigation.css" media="screen"></head>`), 1)
+		var body bytes.Buffer
+		body.WriteString("<body>")
+		if err := jobsTemplate.ExecuteTemplate(&body, "navigation", "CV"); err != nil {
+			p.logger.Printf("render preview navigation: %v", err)
+		}
+		markup = bytes.Replace(markup, []byte("<body>"), body.Bytes(), 1)
 		end := bytes.LastIndex(markup, []byte("</body>"))
 		if end < 0 {
 			end = len(markup)

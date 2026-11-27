@@ -1,0 +1,14 @@
+@media screen {
+  .preview-nav[hidden] {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    max-width: 52rem;
+    margin: auto;
+    padding: 1rem;
+    border-bottom: 1px solid #bdc4c0;
+    font: 600 .95rem/1.5 system-ui, sans-serif;
+  }
+  .preview-nav a { color: #364841; text-decoration: none; }
+  .preview-nav a:hover, .preview-nav a[aria-current] { text-decoration: underline; text-underline-offset: .35em; }
+}

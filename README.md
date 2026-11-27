@@ -68,6 +68,11 @@ limit. Built-in PDF export is deferred; txtcv does not launch or manage a browse
 
 ## Job applications
 
+With `txtcv serve` running, choose **Jobs** above the CV to browse local
+applications. Select a role to view its status, salary, links, and rendered
+Markdown notes at `/jobs/<slug>`. Refresh after editing a job file. The preview
+navigation is hidden when printing the CV.
+
 From your working directory, create an application and list the contents of `./jobs/`.
 
 ```sh
