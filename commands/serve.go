@@ -3,9 +3,11 @@ package commands
 import (
 	"context"
 	"fmt"
+	"log"
 	"net"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/txtcv/txtcv/cv"
 	"github.com/txtcv/txtcv/render"
@@ -83,7 +85,43 @@ func serveAction(ctx context.Context, cmd *cli.Command) error {
 	}
 	fmt.Fprintf(out, "Serving %s (theme: %s)\n", path, themeSource)
 	fmt.Fprintf(out, "Open http://localhost:%d — press Ctrl+C to stop\n", port)
-	return http.Serve(ln, mux)
+	logOut := cmd.Root().ErrWriter
+	if logOut == nil {
+		logOut = os.Stderr
+	}
+	return http.Serve(ln, logRequests(mux, log.New(logOut, "", log.LstdFlags)))
+}
+
+func logRequests(next http.Handler, logger *log.Logger) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		response := &previewResponseWriter{ResponseWriter: w}
+		next.ServeHTTP(response, r)
+		status := response.status
+		if status == 0 {
+			status = http.StatusOK
+		}
+		logger.Printf("%s %s %d %s", r.Method, r.URL.EscapedPath(), status, time.Since(start))
+	})
+}
+
+type previewResponseWriter struct {
+	http.ResponseWriter
+	status int
+}
+
+func (w *previewResponseWriter) WriteHeader(status int) {
+	if w.status == 0 && status >= 200 {
+		w.status = status
+	}
+	w.ResponseWriter.WriteHeader(status)
+}
+
+func (w *previewResponseWriter) Write(data []byte) (int, error) {
+	if w.status == 0 {
+		w.WriteHeader(http.StatusOK)
+	}
+	return w.ResponseWriter.Write(data)
 }
 
 // findCVFile locates the CV in the current directory, preferring cv.yaml.
