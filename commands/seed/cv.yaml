@@ -8,18 +8,19 @@ basics:
   name: Alice
   label: Senior Backend Engineer
   email: alice@example.com
-  phone: "+1 (555) 010-2487"
+  phone: "+1 (123) 456-7890"
   url: https://alice.example.com
   summary: >-
-    Backend engineer with eight years building payments and route
-    optimization systems. Happiest when keeping the ledger correct and
-    keeping the pager boring turn out to be the same project.
+    Senior Backend engineer with eight years building payments and route optimization
+    systems. Happiest when keeping the ledger correct and keeping the pager boring turn
+    out to be the same project.
 
   location:
     city: Portland
     region: Oregon
     countryCode: US
     postalCode: "97214"
+
   profiles:
     - network: GitHub
       username: alice
