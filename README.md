@@ -2,7 +2,7 @@
 
 txtcv is a CLI-first plaintext CV builder for software developers.
 
-## Install with Homebrew
+## 🍺 Install with Homebrew
 
 On macOS or Linux with [Homebrew](https://brew.sh) installed:
 
@@ -27,7 +27,24 @@ If you have the previous Rust CLI installed, replace it with:
 brew reinstall --HEAD txtcv/tap/txtcv
 ```
 
-## Preview and save as PDF
+## 📦 Releases
+
+Download the archive for your OS and architecture from [GitHub Releases](https://github.com/txtcv/txtcv/releases).
+Each release includes SHA-256 checksums. With Go installed and repository access configured,
+you can also install a specific release with `go install github.com/txtcv/txtcv@<tag>`.
+
+Maintainers publish by pushing a semantic version tag on the intended release commit.
+For example, to publish the first development release from the current commit:
+
+```sh
+git tag -a v0.1.0 -m "Release v0.1.0"
+git push origin v0.1.0
+```
+
+CI runs lint and tests on the tagged commit before publishing binaries. A tag such as
+`v0.2.0-rc.1` publishes a GitHub prerelease.
+
+## 🖨️ Preview and save as PDF
 
 Create a CV and preview it in your browser:
 
@@ -66,7 +83,7 @@ background graphics to preserve the page’s colors.
 PDF creation happens locally in your browser, with no account, watermark, or export
 limit. Built-in PDF export is deferred; txtcv does not launch or manage a browser.
 
-## Job applications
+## 💼 Job applications
 
 With `txtcv serve` running, choose **Jobs** above the CV to browse local
 applications. Select a role to view its status, salary, links, and rendered
