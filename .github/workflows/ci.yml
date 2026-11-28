@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-*']
   pull_request:
 
 permissions:
@@ -43,3 +44,58 @@ jobs:
 
       - name: Test
         run: go test -race -count=1 ./...
+
+  release:
+    name: Publish release
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: v2.20.0
+          args: release --clean
+        env:
+          GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  homebrew:
+    name: Propose Homebrew update
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: txtcv/homebrew-tap
+          ref: main
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          persist-credentials: false
+
+      - name: Update the stable formula
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          archive="$RUNNER_TEMP/txtcv-source.tar.gz"
+          curl --fail --location --retry 3 --output "$archive" "https://github.com/txtcv/txtcv/archive/refs/tags/$RELEASE_TAG.tar.gz"
+          ruby scripts/update-formula.rb "$RELEASE_TAG" "$archive"
+
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          base: main
+          branch: releases/${{ github.ref_name }}
+          add-paths: Formula/txtcv.rb
+          commit-message: Update txtcv to ${{ github.ref_name }}
+          title: Update txtcv to ${{ github.ref_name }}
+          body: https://github.com/txtcv/txtcv/releases/tag/${{ github.ref_name }}

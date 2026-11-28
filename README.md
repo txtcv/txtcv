@@ -4,45 +4,26 @@ txtcv is a CLI-first plaintext CV builder for software developers.
 
 ## 🍺 Install with Homebrew
 
-On macOS or Linux with [Homebrew](https://brew.sh) installed:
+Install the tagged release on macOS or Linux:
+
+```sh
+brew install txtcv/tap/txtcv
+```
+
+For the latest commit on `main`, including before the first release:
 
 ```sh
 brew install --HEAD txtcv/tap/txtcv
-```
-
-This builds the latest `main` branch from source. Homebrew installs Go as a build
-dependency. While `txtcv/txtcv` remains private, Git must be authenticated with a GitHub
-account that has access to the repository.
-
-To update to the latest commit:
-
-```sh
-brew update
 brew upgrade --fetch-HEAD txtcv/tap/txtcv
 ```
 
-If you have the previous Rust CLI installed, replace it with:
-
-```sh
-brew reinstall --HEAD txtcv/tap/txtcv
-```
+Note that Homebrew builds from source and installs Go as a build dependency.
 
 ## 📦 Releases
 
-Download the archive for your OS and architecture from [GitHub Releases](https://github.com/txtcv/txtcv/releases).
-Each release includes SHA-256 checksums. With Go installed and repository access configured,
-you can also install a specific release with `go install github.com/txtcv/txtcv@<tag>`.
-
-Maintainers publish by pushing a semantic version tag on the intended release commit.
-For example, to publish the first development release from the current commit:
-
-```sh
-git tag -a v0.1.0 -m "Release v0.1.0"
-git push origin v0.1.0
-```
-
-CI runs lint and tests on the tagged commit before publishing binaries. A tag such as
-`v0.2.0-rc.1` publishes a GitHub prerelease.
+Download the archive for your OS and architecture from [GitHub Releases]. Each release
+includes SHA-256 checksums. With Go installed and repository access configured, you can
+also install a specific release with `go install github.com/txtcv/txtcv@<tag>`.
 
 ## 🖨️ Preview and save as PDF
 
@@ -85,10 +66,10 @@ limit. Built-in PDF export is deferred; txtcv does not launch or manage a browse
 
 ## 💼 Job applications
 
-With `txtcv serve` running, choose **Jobs** above the CV to browse local
-applications. Select a role to view its status, salary, links, and rendered
-Markdown notes at `/jobs/<slug>`. Refresh after editing a job file. The preview
-navigation is hidden when printing the CV.
+With `txtcv serve` running, choose **Jobs** above the CV to browse local applications.
+Select a role to view its status, salary, links, and rendered Markdown notes at
+`/jobs/<slug>`. Refresh after editing a job file. The preview navigation is hidden when
+printing the CV.
 
 From your working directory, create an application and list the contents of `./jobs/`.
 
@@ -121,3 +102,5 @@ salary: EUR 80,000 – 95,000 per year
 
 - Ask about the team's release process.
 ```
+
+[Github Releases]: https://github.com/txtcv/txtcv/releases
