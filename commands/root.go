@@ -9,7 +9,8 @@ import (
 func Root() *cli.Command {
 	return &cli.Command{
 		Name:     "txtcv",
+		Version:  buildVersion(),
 		Usage:    "plaintext CV builder: your CV is a file, your job hunt is a directory",
-		Commands: []*cli.Command{initCommand(), validateCommand(), serveCommand(), jobsCommand()},
+		Commands: []*cli.Command{initCommand(), validateCommand(), serveCommand(), jobsCommand(), versionCommand()},
 	}
 }

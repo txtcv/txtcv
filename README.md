@@ -25,6 +25,8 @@ Download the archive for your OS and architecture from [GitHub Releases]. Each r
 includes SHA-256 checksums. With Go installed and repository access configured, you can
 also install a specific release with `go install github.com/txtcv/txtcv@<tag>`.
 
+Run `txtcv version` or `txtcv --version` to print the installed version.
+
 ## 🖨️ Preview and save as PDF
 
 Create a CV and preview it in your browser:
